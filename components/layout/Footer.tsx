@@ -7,6 +7,7 @@ const NAV_LINKS = [
   { href: "/#selected-work-heading", label: "Projects", external: false },
   { href: "/#services-heading", label: "Services", external: false },
   { href: "/about", label: "About", external: false },
+  { href: "/insights", label: "Insights", external: false },
   {
     href: "mailto:brendon@brendonhill.co",
     label: "Contact",

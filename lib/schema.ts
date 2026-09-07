@@ -92,6 +92,42 @@ export function siteGraph() {
   };
 }
 
+/** Article + FAQPage schema for /insights/[slug]. */
+export function insightSchema(i: {
+  slug: string;
+  title: string;
+  description: string;
+  publishedAt: string;
+  updatedAt?: string;
+  faqs: { q: string; a: string }[];
+}) {
+  const article = {
+    "@type": "Article",
+    headline: i.title,
+    description: i.description,
+    url: `${SITE}/insights/${i.slug}`,
+    author: { "@id": IDS.person },
+    publisher: { "@id": IDS.org },
+    datePublished: i.publishedAt,
+    dateModified: i.updatedAt ?? i.publishedAt,
+    inLanguage: "en-AU",
+  };
+  const faq = i.faqs.length
+    ? {
+        "@type": "FAQPage",
+        mainEntity: i.faqs.map((f) => ({
+          "@type": "Question",
+          name: f.q,
+          acceptedAnswer: { "@type": "Answer", text: f.a },
+        })),
+      }
+    : null;
+  return {
+    "@context": "https://schema.org",
+    "@graph": faq ? [article, faq] : [article],
+  };
+}
+
 /** Case-study Article schema for /projects/[slug]. */
 export function projectArticleSchema(p: {
   slug: string;

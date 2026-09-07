@@ -1,6 +1,7 @@
 import type { MetadataRoute } from "next";
 
 import { projects } from "@/lib/projects";
+import { publishedInsights } from "@/lib/insights";
 
 const SITE = "https://brendonhill.co";
 
@@ -27,5 +28,25 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.8,
   }));
 
-  return [...staticPages, ...projectPages];
+  // Approved articles only — drafts render noindex and stay out of here.
+  const insights = publishedInsights();
+  const insightPages: MetadataRoute.Sitemap = [
+    ...(insights.length
+      ? ([
+          {
+            url: `${SITE}/insights`,
+            changeFrequency: "weekly",
+            priority: 0.9,
+          },
+        ] as MetadataRoute.Sitemap)
+      : []),
+    ...insights.map((i) => ({
+      url: `${SITE}/insights/${i.slug}`,
+      lastModified: new Date(`${i.updatedAt ?? i.publishedAt}T00:00:00Z`),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    })),
+  ];
+
+  return [...staticPages, ...projectPages, ...insightPages];
 }
