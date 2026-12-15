@@ -63,6 +63,10 @@ type MetaEventInput = {
   /** Shared with the browser pixel's eventID for dedup; must be stable on retries. */
   eventId: string;
   email?: string | null;
+  /** Our stable lead id — sent hashed as external_id for cross-event matching. */
+  externalId?: string | null;
+  /** Lead's first name (optional at signup) — sent hashed as fn. */
+  firstName?: string | null;
   sourceUrl?: string | null;
   value?: number;
   currency?: string;
@@ -80,6 +84,11 @@ export async function sendMetaEvent(input: MetaEventInput): Promise<boolean> {
 
   const userData: Record<string, unknown> = {};
   if (input.email) userData.em = [sha256(input.email)];
+  if (input.externalId) userData.external_id = [sha256(input.externalId)];
+  // Meta normalises fn as lowercase letters only; first word only (the form
+  // asks for first name, but people type full names).
+  const fn = input.firstName?.trim().split(/\s+/)[0]?.toLowerCase().replace(/[^\p{L}]/gu, "");
+  if (fn) userData.fn = [sha256(fn)];
   if (input.fbp) userData.fbp = input.fbp;
   if (input.fbc) userData.fbc = input.fbc;
   if (input.clientIp) userData.client_ip_address = input.clientIp;

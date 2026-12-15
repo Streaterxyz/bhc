@@ -161,6 +161,8 @@ export async function POST(req: NextRequest) {
       eventName: "Lead",
       eventId: asString(body.metaEventId) ?? crypto.randomUUID(),
       email: lead.email,
+      externalId: lead.id,
+      firstName: lead.name,
       sourceUrl: req.headers.get("referer"),
       ...meta,
     });

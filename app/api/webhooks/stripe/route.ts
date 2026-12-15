@@ -105,6 +105,8 @@ async function trackPurchase(
       eventName: "Purchase",
       eventId: purchaseId ? `purchase-${purchaseId}` : crypto.randomUUID(),
       email: lead.email,
+      externalId: lead.id,
+      firstName: lead.name,
       value: amountCents / 100,
       currency: TOOLKIT_PRODUCT.currency,
       fbp: stash.fbp ?? null,

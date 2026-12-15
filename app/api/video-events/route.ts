@@ -100,6 +100,7 @@ export async function POST(req: NextRequest) {
         eventName: "CompletedTraining",
         eventId: `training-${session.leadId}`,
         email: session.email,
+        externalId: session.leadId,
         ...metaRequestContext(req),
       });
     }

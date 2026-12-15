@@ -244,6 +244,8 @@ export async function POST(req: Request) {
       eventName: "InitiateCheckout",
       eventId: metaEventId,
       email: lead.email,
+      externalId: lead.id,
+      firstName: lead.name,
       sourceUrl: req.headers.get("referer"),
       value: amountCents / 100,
       currency,
