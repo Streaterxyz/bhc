@@ -113,6 +113,16 @@ function GatedView() {
           tools that plug them. Watch free, unlock instantly.
         </p>
 
+        {/* Mobile: the form sits below the pitch, ~1.5 screens down. Give cold
+            ad traffic a CTA above the fold that jumps straight to it. */}
+        <a
+          href="#unlock"
+          className="lg:hidden inline-flex items-center justify-center gap-2 w-full bg-white text-black font-semibold text-base px-8 py-4 rounded-full mb-10 hover:bg-[color:var(--accent)] transition-colors"
+        >
+          <span>Watch the free training</span>
+          <span aria-hidden>↓</span>
+        </a>
+
         <p className="text-xs tracking-[0.18em] uppercase text-fg-muted mb-4">
           In the next 30 minutes you&apos;ll discover
         </p>
@@ -148,7 +158,7 @@ function GatedView() {
       </div>
 
       {/* Right: the capture form */}
-      <div className="lg:pl-2">
+      <div id="unlock" className="lg:pl-2 scroll-mt-6">
         <div className="rounded-2xl border border-[color:var(--border-strong)] bg-bg-elevated/60 p-8 lg:p-10">
           <p className="eyebrow mb-3">Watch Free</p>
           <h2 className="text-2xl font-extrabold tracking-tight mb-2">

@@ -2,13 +2,13 @@
 
 import { motion } from "framer-motion";
 
-type Testimonial = {
+export type Testimonial = {
   quote: string;
   name: string;
   role: string;
 };
 
-const TESTIMONIALS: Testimonial[] = [
+export const TESTIMONIALS: Testimonial[] = [
   {
     quote:
       "BHC has been a genuinely valuable partner for our group. Their hands-on approach has elevated our service standards, grown beverage sales, and built operational systems our teams can actually follow. Reliable, proactive, and genuinely invested in our success.",

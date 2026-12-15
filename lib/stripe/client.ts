@@ -41,7 +41,7 @@ export const TOOLKIT_PRODUCT = {
   id: "profit-patch-kit-v1",
   name: "The Profit Patch Kit",
   description:
-    "The 4 tools, bonus Silent Upsell System, 15 extra strategies and 1 month of community access from the training. Plug your venue's profit leaks. Lifetime access.",
+    "The 4 tools, bonus Silent Upsell System, 15 extra strategies from the training. Plug your venue's profit leaks. Lifetime access.",
   amountCents: 8900, // $89 charged. $149 is a display-only anchor, never charged.
   currency: "aud",
 } as const;

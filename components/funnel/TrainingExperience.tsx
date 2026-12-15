@@ -8,8 +8,8 @@
  *   1. Welcome + video
  *   2. Sticky buy bar — reveals once the viewer passes 30% watch progress
  *      (progress comes from TrainingVideo's onProgress callback)
- *   3. Offer section: stack → outcome anchor → founding price → $500
- *      guarantee → "this is for you if" → testimonial slots → FAQ → CTA
+ *   3. Offer section: stack → outcome anchor → founding price → 14-day
+ *      money-back guarantee → "this is for you if" → testimonials → FAQ → CTA
  *
  * Pricing: $149 anchor (display only) struck through to $89 founding price.
  * The real charge is always $89 (see TOOLKIT_PRODUCT.amountCents); the $149
@@ -18,6 +18,7 @@
 
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
+import { TESTIMONIALS } from "@/components/marketing/Testimonials";
 
 import { TrainingVideo } from "./TrainingVideo";
 import { BuyToolkitButton } from "./BuyToolkitButton";
@@ -62,14 +63,15 @@ const KIT_ITEMS: { label: string; detail: string; bonus?: boolean }[] = [
     detail: "Fast wins you can implement between services.",
   },
   {
-    label: "1 Month Community Access",
-    detail: "Weekly topics and real-time problem solving alongside other operators.",
-  },
-  {
     label: "Lifetime Access + Updates",
     detail: "Yours to keep. Every future improvement to the kit, free.",
   },
 ];
+
+// The two most operator-relevant client quotes (pub group + The Grounds).
+const OFFER_TESTIMONIALS = TESTIMONIALS.filter((t) =>
+  ["Jacqui", "Ramzey Chocker"].includes(t.name),
+);
 
 const FAQS: { q: string; a: string }[] = [
   {
@@ -86,7 +88,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "What if it's not for me?",
-    a: "You're covered by the $500 guarantee and our 14-day money-back policy. If you don't uncover at least $500 in monthly savings within 30 days, you get a full refund.",
+    a: "You're covered by our 14-day, no-questions-asked money-back guarantee. If it's not for you, email us within 14 days of purchase and we'll refund you in full.",
   },
 ];
 
@@ -153,7 +155,7 @@ export function TrainingExperience({
                   <span className="text-[color:var(--accent)] font-semibold">
                     $89
                   </span>{" "}
-                  founding price · $500 guarantee
+                  founding price · 14-day money-back
                 </p>
               </div>
               <a
@@ -259,8 +261,7 @@ function OfferSection({ checkoutEnabled }: { checkoutEnabled: boolean }) {
                 <span className="text-sm text-fg-tertiary">AUD</span>
               </div>
               <p className="text-xs text-fg-muted mt-2 max-w-xs">
-                Founding price while we build out the community — locks in your
-                spot and your price.
+                Founding-member price. One payment, lifetime access.
               </p>
             </div>
             <div className="sm:pb-1">
@@ -276,17 +277,15 @@ function OfferSection({ checkoutEnabled }: { checkoutEnabled: boolean }) {
 
       {/* Guarantee */}
       <div className="mt-8 rounded-2xl border border-[color:var(--accent)]/30 bg-[color:var(--accent)]/[0.04] p-8 lg:p-10">
-        <p className="eyebrow mb-3">The $500 Guarantee</p>
+        <p className="eyebrow mb-3">14-Day Money-Back Guarantee</p>
         <h3 className="text-xl lg:text-2xl font-extrabold tracking-tight mb-3">
-          Find $500 or pay nothing.
+          Try it risk-free.
         </h3>
         <p className="text-fg-secondary leading-relaxed max-w-2xl">
-          Implement these systems and if you don&apos;t uncover at least{" "}
-          <span className="text-fg-primary font-semibold">
-            $500 in monthly savings within 30 days
-          </span>
-          , I&apos;ll refund every penny. Backed by our 14-day, no-questions-
-          asked money-back policy.
+          Put the tools to work in your venue. If it&apos;s not for you, email
+          us within{" "}
+          <span className="text-fg-primary font-semibold">14 days</span> and
+          we&apos;ll refund you in full — no questions asked.
         </p>
       </div>
 
@@ -313,21 +312,21 @@ function OfferSection({ checkoutEnabled }: { checkoutEnabled: boolean }) {
         </ul>
       </div>
 
-      {/* Testimonial slots — designed, content added later */}
+      {/* Testimonials — real BHC client quotes (shared with the home page).
+          Swap in Profit Patch Kit buyer quotes as they come in. */}
       <div className="mt-14 lg:mt-20">
         <p className="eyebrow mb-6">What Operators Say</p>
         <div className="grid sm:grid-cols-2 gap-5">
-          {[0, 1].map((i) => (
+          {OFFER_TESTIMONIALS.map((t) => (
             <figure
-              key={i}
-              className="rounded-2xl border border-dashed border-[color:var(--border-default)] bg-bg-elevated/30 p-6"
+              key={t.name}
+              className="rounded-2xl border border-[color:var(--border-default)] bg-bg-elevated/30 p-6"
             >
-              <blockquote className="text-fg-tertiary italic leading-relaxed mb-4">
-                “Testimonial coming soon — real operator results to be added
-                here.”
+              <blockquote className="text-fg-secondary leading-relaxed mb-4">
+                “{t.quote}”
               </blockquote>
               <figcaption className="text-xs tracking-[0.14em] uppercase text-fg-muted">
-                Venue Owner · Sydney
+                <span className="text-fg-primary">{t.name}</span> · {t.role}
               </figcaption>
             </figure>
           ))}

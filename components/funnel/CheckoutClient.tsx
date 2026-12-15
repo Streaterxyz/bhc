@@ -57,7 +57,6 @@ const KIT_ITEMS = [
   "Supplier Cost Leak Detector",
   "BONUS — The Silent Upsell System",
   "15 quick-win strategies",
-  "1 month community access",
   "Lifetime access + updates",
 ];
 
@@ -162,12 +161,11 @@ export function CheckoutClient({ returnUrl }: Props) {
         {/* Guarantee */}
         <div className="rounded-xl border border-[color:var(--accent)]/30 bg-[color:var(--accent)]/[0.04] p-5 mb-6">
           <p className="text-sm font-semibold text-fg-primary mb-1">
-            The $500 Guarantee
+            14-Day Money-Back Guarantee
           </p>
           <p className="text-xs text-fg-secondary leading-relaxed">
-            Don&apos;t uncover at least $500 in monthly savings within 30 days
-            and we&apos;ll refund every penny. Backed by our 14-day, no-
-            questions-asked policy.
+            Not for you? Email us within 14 days for a full refund — no
+            questions asked.
           </p>
         </div>
 
