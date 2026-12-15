@@ -72,6 +72,10 @@ export function LeadCaptureForm() {
   // (tokens are single-use).
   const [turnstileToken, setTurnstileToken] = useState<string | null>(null);
   const turnstileRef = useRef<TurnstileInstance | null>(null);
+  const formRef = useRef<HTMLFormElement | null>(null);
+  // Set when the visitor submits before the (invisible) Turnstile check has
+  // finished — we submit for them the moment the token arrives.
+  const submitWhenVerifiedRef = useRef(false);
   const turnstileEnabled = Boolean(TURNSTILE_SITE_KEY);
 
   // Stable handlers (empty deps) so the widget isn't re-initialised by the
@@ -79,16 +83,34 @@ export function LeadCaptureForm() {
   const onTurnstileSuccess = useCallback((token: string) => {
     setTurnstileToken(token);
     setStatus((s) => (s === "error" ? "idle" : s));
+    if (submitWhenVerifiedRef.current) {
+      submitWhenVerifiedRef.current = false;
+      // Next tick, so onSubmit sees the new token in state.
+      setTimeout(() => formRef.current?.requestSubmit(), 0);
+    }
   }, []);
-  const onTurnstileClear = useCallback(() => setTurnstileToken(null), []);
+  const onTurnstileClear = useCallback(() => {
+    setTurnstileToken(null);
+    // A submit was waiting on verification that has now failed/expired —
+    // release the button and say so, rather than spinning forever.
+    if (submitWhenVerifiedRef.current) {
+      submitWhenVerifiedRef.current = false;
+      setStatus("error");
+      setError("We couldn't verify your browser. Please try again.");
+    }
+  }, []);
 
   async function onSubmit(e: FormEvent) {
     e.preventDefault();
 
     // Require a Turnstile token when the challenge is enabled.
+    // The check runs invisibly (interaction-only). If it hasn't finished yet,
+    // wait and auto-submit rather than asking them to "complete" something
+    // they can't see. If Cloudflare does need a click, the widget appears.
     if (turnstileEnabled && !turnstileToken) {
-      setStatus("error");
-      setError("Please complete the verification challenge and try again.");
+      submitWhenVerifiedRef.current = true;
+      setStatus("loading");
+      setError(null);
       return;
     }
 
@@ -160,6 +182,7 @@ export function LeadCaptureForm() {
 
   return (
     <motion.form
+      ref={formRef}
       onSubmit={onSubmit}
       initial={{ opacity: 0, y: 16 }}
       animate={{ opacity: 1, y: 0 }}
