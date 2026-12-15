@@ -64,3 +64,15 @@ export function metaTrack(
   if (!fbq) return;
   fbq("track", event, params ?? {}, eventId ? { eventID: eventId } : undefined);
 }
+
+/**
+ * Push an event onto the GTM dataLayer (GA4 tags in the container pick these
+ * up). No-op on the server; safe before GTM loads (the array is created and
+ * GTM replays it on load).
+ */
+export function gtmEvent(event: string, params?: Record<string, unknown>): void {
+  if (typeof window === "undefined") return;
+  const w = window as { dataLayer?: unknown[] };
+  w.dataLayer = w.dataLayer || [];
+  w.dataLayer.push({ event, ...params });
+}

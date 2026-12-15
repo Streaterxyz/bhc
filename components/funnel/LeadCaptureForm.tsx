@@ -14,7 +14,13 @@ import { useRouter, useSearchParams } from "next/navigation";
 import { motion } from "framer-motion";
 import { Turnstile, type TurnstileInstance } from "@marsidev/react-turnstile";
 
-import { capture, identifyLead, metaTrack, EVENTS } from "@/lib/analytics";
+import {
+  capture,
+  identifyLead,
+  metaTrack,
+  gtmEvent,
+  EVENTS,
+} from "@/lib/analytics";
 import { suggestEmailCorrection } from "@/lib/email-validation";
 
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
@@ -133,6 +139,8 @@ export function LeadCaptureForm() {
       identifyLead(email, { name: name || undefined, ...utm });
       capture(EVENTS.LEAD_CAPTURED, { source: "training" });
       metaTrack("Lead", { content_name: "free-training" }, metaEventId);
+      // GA4 recommended lead event (via GTM) — marked as a key event in GA.
+      gtmEvent("generate_lead", { lead_source: "training" });
 
       // Cookie is set server-side; re-render the page into its
       // authenticated (video) state.
