@@ -131,6 +131,9 @@ export async function POST(req: NextRequest) {
       ...(loopsContact?.trainingCompleted == null
         ? { trainingCompleted: false }
         : {}),
+      // Same missing-property rule for the watch-progress milestone (set to
+      // 50 / 75 by /api/video-events).
+      ...(loopsContact?.trainingProgress == null ? { trainingProgress: 0 } : {}),
     });
     await loopsTrackEvent(lead.email, "signed_up", {
       source: lead.source ?? "training",

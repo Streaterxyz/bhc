@@ -36,7 +36,10 @@ import { purchases } from "@/lib/db/schema";
 import { and, eq, ne } from "drizzle-orm";
 import { getStripe, TOOLKIT_PRODUCT } from "@/lib/stripe/client";
 import { getLeadById } from "@/lib/leads";
-import { signMagicToken } from "@/lib/auth/magic";
+import {
+  PURCHASE_LINK_MAX_AGE_SECONDS,
+  signMagicToken,
+} from "@/lib/auth/magic";
 import { sendEmail } from "@/lib/email/resend";
 import { receiptEmail } from "@/lib/email/templates";
 import { loopsUpsertContact, loopsTrackEvent } from "@/lib/loops";
@@ -60,7 +63,10 @@ async function sendAccessEmail(leadId: string | undefined, amountCents: number) 
   try {
     const lead = await getLeadById(leadId);
     if (!lead) return;
-    const token = await signMagicToken({ leadId: lead.id, email: lead.email });
+    const token = await signMagicToken(
+      { leadId: lead.id, email: lead.email },
+      { maxAgeSeconds: PURCHASE_LINK_MAX_AGE_SECONDS },
+    );
     const link = `${siteOrigin()}/api/auth/verify?token=${encodeURIComponent(
       token,
     )}&to=${encodeURIComponent("/app")}`;
@@ -69,6 +75,7 @@ async function sendAccessEmail(leadId: string | undefined, amountCents: number) 
       link,
       amount,
       productName: TOOLKIT_PRODUCT.name,
+      email: lead.email,
     });
     await sendEmail({ to: lead.email, subject, html });
   } catch (err) {

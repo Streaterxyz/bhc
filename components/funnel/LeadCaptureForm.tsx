@@ -26,7 +26,13 @@ import { suggestEmailCorrection } from "@/lib/email-validation";
 const TURNSTILE_SITE_KEY = process.env.NEXT_PUBLIC_TURNSTILE_SITE_KEY;
 // Module-level constant so the prop identity is STABLE across re-renders —
 // an inline object would re-initialise the widget mid-challenge (→ 600010).
-const TURNSTILE_OPTIONS = { theme: "dark", retry: "auto" } as const;
+// "interaction-only": the widget stays invisible unless Cloudflare actually
+// needs the visitor to click — no "Verify you are human" box for most people.
+const TURNSTILE_OPTIONS = {
+  theme: "dark",
+  retry: "auto",
+  appearance: "interaction-only",
+} as const;
 
 const UTM_KEYS = [
   "utm_source",

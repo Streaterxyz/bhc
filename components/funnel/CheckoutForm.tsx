@@ -35,7 +35,7 @@ export function CheckoutForm({ returnUrl }: Props) {
   // return_urls with "Not a valid URL".)
   function resolveReturnUrl(): string {
     if (typeof window !== "undefined" && window.location?.origin) {
-      return `${window.location.origin}/training?purchase=success`;
+      return `${window.location.origin}/welcome`;
     }
     return returnUrl;
   }

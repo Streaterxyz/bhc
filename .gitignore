@@ -57,3 +57,8 @@ BHC Capability Statement*.pdf
 
 # Source assets (originals stay local)
 Clients logos-*
+
+# Local creative + funnel review (large media; transcripts of paid content — repo is public)
+/ADs/
+/ADs 2/
+/funnel-review/

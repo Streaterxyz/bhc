@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { Suspense } from "react";
 
@@ -113,14 +114,15 @@ function GatedView() {
           tools that plug them. Watch free, unlock instantly.
         </p>
 
-        {/* Mobile: the form sits below the pitch, ~1.5 screens down. Give cold
-            ad traffic a CTA above the fold that jumps straight to it. */}
-        <a
-          href="#unlock"
-          className="lg:hidden inline-flex items-center justify-center gap-2 w-full bg-white text-black font-semibold text-base px-8 py-4 rounded-full mb-10 hover:bg-[color:var(--accent)] transition-colors"
-        >
-          <span>Watch the free training</span>
-          <span aria-hidden>↓</span>
+        {/* Mobile: the form sits ~1.5 screens down. A video poster of Brendon
+            (same scene as the ads — keeps ad→page continuity) doubles as an
+            above-the-fold CTA that jumps straight to it. */}
+        <a href="#unlock" className="lg:hidden block mb-10" aria-label="Watch the free training — enter your email below">
+          <TrainingPoster />
+          <span className="mt-4 inline-flex items-center justify-center gap-2 w-full bg-white text-black font-semibold text-base px-8 py-4 rounded-full">
+            <span>Watch the free training</span>
+            <span aria-hidden>↓</span>
+          </span>
         </a>
 
         <p className="text-xs tracking-[0.18em] uppercase text-fg-muted mb-4">
@@ -159,6 +161,9 @@ function GatedView() {
 
       {/* Right: the capture form */}
       <div id="unlock" className="lg:pl-2 scroll-mt-6">
+        <div className="hidden lg:block mb-5">
+          <TrainingPoster />
+        </div>
         <div className="rounded-2xl border border-[color:var(--border-strong)] bg-bg-elevated/60 p-8 lg:p-10">
           <p className="eyebrow mb-3">Watch Free</p>
           <h2 className="text-2xl font-extrabold tracking-tight mb-2">
@@ -176,6 +181,32 @@ function GatedView() {
           </p>
         </div>
       </div>
+    </div>
+  );
+}
+
+/** Still of Brendon from the ad shoot, styled as a video poster. */
+function TrainingPoster() {
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden rounded-2xl border border-[color:var(--border-strong)]">
+      <Image
+        src="/training/brendon-poster.webp"
+        alt="Brendon Hill, hospitality operator and founder of BHC"
+        fill
+        priority
+        sizes="(min-width: 1024px) 480px, 100vw"
+        className="object-cover"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/10 to-transparent" />
+      <span
+        aria-hidden
+        className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 flex h-16 w-16 items-center justify-center rounded-full bg-white/90 text-black text-xl pl-1 shadow-lg"
+      >
+        ▶
+      </span>
+      <span className="absolute bottom-3 left-4 text-[0.7rem] tracking-[0.18em] uppercase text-white/90">
+        Free training · Brendon Hill
+      </span>
     </div>
   );
 }

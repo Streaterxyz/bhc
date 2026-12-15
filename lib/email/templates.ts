@@ -7,6 +7,15 @@
 const ACCENT = "#F4C21C";
 const INK = "#0a0a0a";
 
+/** Escape user-supplied text (e.g. an email address) for HTML bodies. */
+function esc(value: string): string {
+  return value
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;");
+}
+
 function shell(bodyHtml: string): string {
   return `<!doctype html>
 <html>
@@ -102,17 +111,26 @@ export function receiptEmail(args: {
   link: string;
   amount: string; // e.g. "A$89.00"
   productName: string;
+  /** The buyer's email — it's also their login. */
+  email: string;
 }): { subject: string; html: string } {
-  const { link, amount, productName } = args;
+  const { link, amount, productName, email } = args;
   return {
     subject: "Your Profit Patch Kit is ready 🎉",
     html: shell(`
       <h1 style="font-size:22px;font-weight:800;margin:0 0 14px;">You're in. Let's plug those leaks.</h1>
       <p style="font-size:15px;line-height:1.6;color:#444;margin:0 0 22px;">
         Thanks for your purchase — your <strong>${productName}</strong> is ready.
-        Click below to access everything, anytime.
+        Tap below to open your tools.
       </p>
-      <p style="margin:0 0 26px;">${button(link, "Access my kit")}</p>
+      <p style="margin:0 0 18px;">${button(link, "Open my tools")}</p>
+      <p style="font-size:13px;line-height:1.6;color:#666;margin:0 0 26px;">
+        <strong>How you'll log in:</strong> there's no password. This button
+        signs you in for the next 7 days. After that, or on any other device,
+        tap <strong>Login</strong> at
+        <a href="https://brendonhill.co/access" style="color:#1a1a1a;">brendonhill.co</a>
+        and enter <strong>${esc(email)}</strong> — we'll email you a fresh link.
+      </p>
       <div style="border-top:1px solid #eee;padding-top:18px;margin-top:8px;">
         <p style="font-size:13px;color:#888;margin:0 0 4px;">Order summary</p>
         <p style="font-size:15px;color:#1a1a1a;margin:0;">

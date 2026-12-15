@@ -56,6 +56,8 @@ const KIT_ITEMS = [
   "Menu Margin Trap Fixer",
   "Supplier Cost Leak Detector",
   "BONUS — The Silent Upsell System",
+  "Profit dashboard: $ identified + $ recovered",
+  "AI menu scan + Par-Level Calculator",
   "15 quick-win strategies",
   "Lifetime access + updates",
 ];

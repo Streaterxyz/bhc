@@ -3,7 +3,7 @@
  * `paid` (not `refunded`) row in `purchases` for the lead.
  */
 
-import { and, eq } from "drizzle-orm";
+import { and, desc, eq, gt } from "drizzle-orm";
 
 import { db } from "@/lib/db/client";
 import { purchases } from "@/lib/db/schema";
@@ -35,4 +35,36 @@ export async function getActivePurchaseId(
     .where(and(eq(purchases.leadId, leadId), eq(purchases.status, "paid")))
     .limit(1);
   return rows[0]?.id ?? null;
+}
+
+/** How long after starting checkout a pending purchase counts as "in flight". */
+const PENDING_WINDOW_MS = 30 * 60 * 1000;
+
+export type PurchaseState = "paid" | "pending" | "none";
+
+/**
+ * Entitlement state for the post-payment handoff:
+ *   - "paid"    → has an active purchase (webhook has landed)
+ *   - "pending" → started checkout in the last 30 min but the webhook hasn't
+ *                 granted access yet (Stripe redirects before it arrives)
+ *   - "none"    → neither
+ * Lets /welcome and the /app gate show "finalising…" instead of bouncing a
+ * buyer who has just paid back to the sales page.
+ */
+export async function getPurchaseState(leadId: string): Promise<PurchaseState> {
+  if (await hasActivePurchase(leadId)) return "paid";
+  const since = new Date(Date.now() - PENDING_WINDOW_MS);
+  const rows = await db
+    .select({ id: purchases.id })
+    .from(purchases)
+    .where(
+      and(
+        eq(purchases.leadId, leadId),
+        eq(purchases.status, "pending"),
+        gt(purchases.createdAt, since),
+      ),
+    )
+    .orderBy(desc(purchases.createdAt))
+    .limit(1);
+  return rows.length > 0 ? "pending" : "none";
 }

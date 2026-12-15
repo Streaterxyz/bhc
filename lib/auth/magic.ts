@@ -30,13 +30,25 @@ function getSecret(): Uint8Array {
   return new TextEncoder().encode(secret);
 }
 
-export async function signMagicToken(payload: MagicPayload): Promise<string> {
+/**
+ * The purchase-confirmation email's link lives longer than a login link:
+ * buyers open receipts later, often on another device (Meta ad traffic buys
+ * inside the Facebook/Instagram in-app browser), and the email promises
+ * access. Login links from /access keep the 30-minute default.
+ */
+export const PURCHASE_LINK_MAX_AGE_SECONDS = 60 * 60 * 24 * 7; // 7 days
+
+export async function signMagicToken(
+  payload: MagicPayload,
+  opts: { maxAgeSeconds?: number } = {},
+): Promise<string> {
+  const maxAge = opts.maxAgeSeconds ?? MAX_AGE_SECONDS;
   return new SignJWT({ leadId: payload.leadId, email: payload.email })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setIssuer(ISSUER)
     .setAudience(AUDIENCE)
-    .setExpirationTime(`${MAX_AGE_SECONDS}s`)
+    .setExpirationTime(`${maxAge}s`)
     .sign(getSecret());
 }
 

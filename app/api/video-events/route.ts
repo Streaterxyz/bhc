@@ -10,6 +10,7 @@
  * training lose people?").
  */
 
+import { and, eq, inArray } from "drizzle-orm";
 import { NextResponse, type NextRequest } from "next/server";
 
 import { db } from "@/lib/db/client";
@@ -29,6 +30,21 @@ const ALLOWED_EVENTS = new Set([
   "progress_75",
   "complete",
 ]);
+
+// Mid-video milestones forwarded to Loops (first occurrence per lead only).
+// `later` = events that mean the viewer is already past this milestone, so a
+// late-arriving 50% never downgrades a contact who already hit 75%.
+const PROGRESS_MILESTONES: Record<
+  string,
+  { percent: number; event: string; later: string[] }
+> = {
+  progress_50: {
+    percent: 50,
+    event: "watched_training_50",
+    later: ["progress_75", "complete"],
+  },
+  progress_75: { percent: 75, event: "watched_training_75", later: ["complete"] },
+};
 
 type Body = {
   eventType?: unknown;
@@ -80,12 +96,45 @@ export async function POST(req: NextRequest) {
   }
 
   try {
+    // First time this lead hits a mid-video milestone? (The player re-sends
+    // progress events on every play/seek, so only the first one should reach
+    // Loops — otherwise a rewatch would re-enter the offer sequence.)
+    const milestone = PROGRESS_MILESTONES[eventType];
+    const firstMilestone = milestone
+      ? (
+          await db
+            .select({ id: videoEvents.id })
+            .from(videoEvents)
+            .where(
+              and(
+                eq(videoEvents.leadId, session.leadId),
+                inArray(videoEvents.eventType, [
+                  eventType,
+                  ...milestone.later,
+                ]),
+              ),
+            )
+            .limit(1)
+        ).length === 0
+      : false;
+
     await db.insert(videoEvents).values({
       leadId: session.leadId,
       eventType,
       watchedSeconds: asInt(body.watchedSeconds),
       durationSeconds: asInt(body.durationSeconds),
     });
+
+    // Mid-video buy signals. Most leads never finish a 34-minute video, so
+    // Loops can start a (shorter) offer sequence at 50% / 75% watched instead
+    // of waiting for `completed_training`. trainingProgress is a property so
+    // audience filters can use it; the event is the workflow trigger.
+    if (milestone && firstMilestone) {
+      await loopsUpsertContact(session.email, {
+        trainingProgress: milestone.percent,
+      });
+      await loopsTrackEvent(session.email, milestone.event);
+    }
 
     // Strong buy-signal → let Loops trigger a post-training follow-up
     // sequence. Best-effort; never affects the telemetry response.

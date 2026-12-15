@@ -7,7 +7,7 @@ import { BhcLogo } from "@/components/brand/BhcLogo";
 import { AppThemeProvider, type AppTheme } from "@/components/app/AppThemeProvider";
 import { ThemeToggle } from "@/components/app/ThemeToggle";
 import { readLeadSession } from "@/lib/auth/cookie";
-import { hasActivePurchase } from "@/lib/purchases";
+import { getPurchaseState } from "@/lib/purchases";
 
 export const metadata: Metadata = {
   title: "Profit Patch Kit — BHC",
@@ -21,6 +21,7 @@ export const dynamic = "force-dynamic";
 /**
  * Gate for the entire /app tools workspace. Post-purchase only:
  *   - no magic-link session → back to the training gate
+ *   - just paid, webhook not landed yet → /welcome ("finalising…")
  *   - session but no active paid purchase → back to training (upsell)
  * The theme is read from the `app-theme` cookie for a flash-free first paint.
  */
@@ -31,7 +32,9 @@ export default async function AppLayout({
 }) {
   const session = await readLeadSession();
   if (!session) redirect("/training");
-  if (!(await hasActivePurchase(session.leadId))) redirect("/training");
+  const state = await getPurchaseState(session.leadId);
+  if (state === "pending") redirect("/welcome");
+  if (state !== "paid") redirect("/training");
 
   const store = await cookies();
   const theme: AppTheme =

@@ -17,6 +17,7 @@
  */
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, AnimatePresence } from "framer-motion";
 import { TESTIMONIALS } from "@/components/marketing/Testimonials";
 
@@ -35,22 +36,23 @@ const ANCHOR_PRICE = 149;
 const KIT_ITEMS: { label: string; detail: string; bonus?: boolean }[] = [
   {
     label: "Tool 1 — Top 5 Leaks Checklist",
-    detail: "Pinpoint exactly where your biggest profit drains are hiding.",
+    detail:
+      "Answer 27 quick questions and get a Venue Health Score out of 100, with your leaks ranked worst-first.",
   },
   {
     label: "Tool 2 — Roster Waste Cheat Sheet",
     detail:
-      "The colour-coded labour fix. One venue saved $83,200 a year without touching service quality.",
+      "Enter your roster and covers and see your labour waste in dollars. One venue saved $83,200 a year without touching service quality.",
   },
   {
     label: "Tool 3 — Menu Margin Trap Fixer",
     detail:
-      "Swap profit-killers for profit-makers. Turned a venue's kitchen from a drain into +$30k/yr.",
+      "Snap a photo of your menu and AI pulls in every dish, then see each one's true margin. Turned a venue's kitchen into +$30k/yr.",
   },
   {
     label: "Tool 4 — Supplier Cost Leak Detector",
     detail:
-      "Audit scripts + negotiation templates that stopped $18k/yr of hidden supplier gouging.",
+      "A supplier audit plus copy-and-paste negotiation scripts that stopped $18k/yr of hidden supplier gouging.",
   },
   {
     label: "BONUS — The Silent Upsell System",
@@ -59,12 +61,40 @@ const KIT_ITEMS: { label: string; detail: string; bonus?: boolean }[] = [
     bonus: true,
   },
   {
+    label: "Your Profit Dashboard",
+    detail:
+      "Dollars identified, dollars recovered and your health score, tracked month by month so you can see it working.",
+  },
+  {
+    label: "Par-Level Calculator",
+    detail:
+      "Order exactly what you use, and see the cash sitting in your storeroom.",
+  },
+  {
     label: "15 Small-Fix, Big-Return Strategies",
     detail: "Fast wins you can implement between services.",
   },
   {
     label: "Lifetime Access + Updates",
     detail: "Yours to keep. Every future improvement to the kit, free.",
+  },
+];
+
+// Real screenshots of the /app tools (demo venue, not a customer).
+const APP_SHOTS = [
+  {
+    src: "/training/app-dashboard.webp",
+    height: 470,
+    alt: "Profit Patch Kit dashboard showing a Venue Health Score of 41/100 and $185,848 a year identified",
+    caption:
+      "Your dashboard: health score, dollars identified, and your leaks ranked worst-first.",
+  },
+  {
+    src: "/training/app-roster.webp",
+    height: 520,
+    alt: "Roster Waste Calculator showing $185,848 a year of labour waste against a 28% target",
+    caption:
+      "Roster Waste Calculator: enter a typical week and see your labour leak in dollars.",
   },
 ];
 
@@ -84,7 +114,7 @@ const FAQS: { q: string; a: string }[] = [
   },
   {
     q: "I'm not a spreadsheet person. Is it complicated?",
-    a: "No. Everything is done-for-you and ready to drop into your venue. The training walks through exactly how to use each tool with a real venue example.",
+    a: "There are no spreadsheets. It's an online app that works on your phone or laptop: answer questions, enter a few numbers (or snap a photo of your menu) and it does the maths. Your progress saves automatically, so you can come back each month and see what you've recovered.",
   },
   {
     q: "What if it's not for me?",
@@ -194,15 +224,43 @@ function OfferSection({ checkoutEnabled }: { checkoutEnabled: boolean }) {
           }}
         />
         <div className="relative">
-          <p className="eyebrow mb-4">Plug Every Leak</p>
+          <p className="eyebrow mb-4">Not Another Folder of PDFs</p>
           <h2 className="text-2xl lg:text-4xl font-extrabold tracking-tight mb-4 max-w-2xl">
             Get the complete Profit Patch Kit.
           </h2>
           <p className="text-fg-secondary leading-relaxed max-w-2xl mb-10">
-            The exact tools from the training — done-for-you and ready to drop
-            into your venue today. Stop the silent profit drain and keep what
-            you&apos;re already earning.
+            The tools from the training, built as an online app for your venue.
+            Answer a few questions and enter a few numbers, and it puts a dollar
+            figure on your leaks, shows you which to fix first, and tracks the
+            profit you recover month by month. AI can tell you what to fix. This
+            shows you what it&apos;s costing you, and proves when you&apos;ve
+            fixed it.
           </p>
+
+          {/* Inside the kit: real screenshots of the app buyers get (demo
+              venue data). Shows software, not PDFs. */}
+          <div className="grid sm:grid-cols-2 gap-5 mb-12">
+            {APP_SHOTS.map((shot) => (
+              <figure key={shot.src}>
+                <div className="overflow-hidden rounded-xl border border-[color:var(--border-strong)] bg-black">
+                  <Image
+                    src={shot.src}
+                    alt={shot.alt}
+                    width={800}
+                    height={shot.height}
+                    sizes="(min-width: 640px) 440px, 100vw"
+                    className="h-auto w-full"
+                  />
+                </div>
+                <figcaption className="mt-2 text-xs text-fg-tertiary leading-snug">
+                  {shot.caption}
+                </figcaption>
+              </figure>
+            ))}
+            <p className="sm:col-span-2 -mt-2 text-[0.7rem] tracking-[0.12em] uppercase text-fg-muted">
+              Real app · demo venue figures
+            </p>
+          </div>
 
           {/* The stack */}
           <ul className="grid sm:grid-cols-2 gap-x-10 gap-y-5 mb-12">

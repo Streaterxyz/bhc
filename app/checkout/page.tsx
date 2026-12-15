@@ -34,7 +34,7 @@ export default async function CheckoutPage() {
   if (await hasActivePurchase(lead.id)) redirect("/app");
 
   const configured = isCheckoutConfigured();
-  const returnUrl = `${siteUrl()}/training?purchase=success`;
+  const returnUrl = `${siteUrl()}/welcome`;
 
   return (
     <div className="min-h-screen flex flex-col bg-bg-base">
